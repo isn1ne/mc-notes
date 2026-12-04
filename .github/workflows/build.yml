@@ -32,5 +32,4 @@ jobs:
         if: always()
         with:
           name: mc-notes-apk
-          path: app/build/outputs/apk/debu
-          g/*.apk
+          path: app/build/outputs/apk/debug/*.apk
