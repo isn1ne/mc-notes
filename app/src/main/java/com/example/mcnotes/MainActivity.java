@@ -1,24 +1,36 @@
 package com.isn1ne.mcnotes;
 
 import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.AdapterView;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Spinner;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.res.ResourcesCompat;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -43,20 +55,22 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private Spinner spinnerBooks;
+    private ImageView ivBookIcon;
+    private Button btnOpenBooksMenu;
     private Button btnNewBook;
     private Button btnDeleteBook;
+    private View pageContainer;
     private TextView tvBookTitle;
     private EditText noteInput;
-    private Button btnPrevPage;
+    private ImageButton btnPrevPage;
     private TextView tvPageIndicator;
     private Button btnAddPage;
-    private Button btnNextPage;
+    private ImageButton btnNextPage;
     private Button btnSave;
 
     private SharedPreferences prefs;
     private final List<Book> books = new ArrayList<>();
-    private ArrayAdapter<String> spinnerAdapter;
+    private Typeface mcTypeface;
 
     private int activeBookIndex = 0;
     private boolean isUpdatingUi = false;
@@ -67,10 +81,13 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        mcTypeface = loadCustomFont();
 
-        spinnerBooks = findViewById(R.id.spinner_books);
+        ivBookIcon = findViewById(R.id.iv_book_icon);
+        btnOpenBooksMenu = findViewById(R.id.btn_open_books_menu);
         btnNewBook = findViewById(R.id.btn_new_book);
         btnDeleteBook = findViewById(R.id.btn_delete_book);
+        pageContainer = findViewById(R.id.page_container);
         tvBookTitle = findViewById(R.id.tv_book_title);
         noteInput = findViewById(R.id.note_input);
         btnPrevPage = findViewById(R.id.btn_prev_page);
@@ -79,8 +96,14 @@ public class MainActivity extends AppCompatActivity {
         btnNextPage = findViewById(R.id.btn_next_page);
         btnSave = findViewById(R.id.btn_save);
 
+        disablePixelFiltering(ivBookIcon.getDrawable());
+        disablePixelFiltering(pageContainer.getBackground());
+        disablePixelFiltering(btnPrevPage.getDrawable());
+        disablePixelFiltering(btnNextPage.getDrawable());
+
+        applyFontToViewTree(findViewById(android.R.id.content));
+
         loadBooks();
-        setupSpinner();
         setupListeners();
         renderCurrentState();
     }
@@ -90,6 +113,51 @@ public class MainActivity extends AppCompatActivity {
         super.onPause();
         saveCurrentInputToModel();
         persistBooks();
+    }
+
+    private Typeface loadCustomFont() {
+        int namedFontId = getResources().getIdentifier("mc_font", "font", getPackageName());
+        if (namedFontId != 0) {
+            Typeface tf = ResourcesCompat.getFont(this, namedFontId);
+            if (tf != null) {
+                return tf;
+            }
+        }
+        try {
+            Field[] fields = R.font.class.getFields();
+            for (Field f : fields) {
+                int id = f.getInt(null);
+                Typeface tf = ResourcesCompat.getFont(this, id);
+                if (tf != null) {
+                    return tf;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private void applyFontToViewTree(@Nullable View root) {
+        if (root == null || mcTypeface == null) {
+            return;
+        }
+        if (root instanceof TextView) {
+            ((TextView) root).setTypeface(mcTypeface);
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                applyFontToViewTree(group.getChildAt(i));
+            }
+        }
+    }
+
+    private void disablePixelFiltering(@Nullable Drawable drawable) {
+        if (drawable instanceof BitmapDrawable) {
+            BitmapDrawable bd = (BitmapDrawable) drawable;
+            bd.setFilterBitmap(false);
+            bd.setDither(false);
+        }
     }
 
     private void loadBooks() {
@@ -162,35 +230,6 @@ public class MainActivity extends AppCompatActivity {
         editor.apply();
     }
 
-    private void setupSpinner() {
-        spinnerAdapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                getBookTitles()
-        );
-        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerBooks.setAdapter(spinnerAdapter);
-    }
-
-    private void refreshSpinnerTitles() {
-        isUpdatingUi = true;
-        spinnerAdapter.clear();
-        spinnerAdapter.addAll(getBookTitles());
-        spinnerAdapter.notifyDataSetChanged();
-        if (activeBookIndex >= 0 && activeBookIndex < books.size()) {
-            spinnerBooks.setSelection(activeBookIndex, false);
-        }
-        isUpdatingUi = false;
-    }
-
-    private List<String> getBookTitles() {
-        List<String> titles = new ArrayList<>();
-        for (Book b : books) {
-            titles.add(b.title);
-        }
-        return titles;
-    }
-
     private Book getCurrentBook() {
         if (books.isEmpty()) {
             List<String> p = new ArrayList<>();
@@ -216,26 +255,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        spinnerBooks.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (isUpdatingUi || position == activeBookIndex) {
-                    return;
-                }
-                saveCurrentInputToModel();
-                activeBookIndex = position;
-                persistBooks();
-                renderCurrentState();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
-
-        btnNewBook.setOnClickListener(v -> showCreateBookDialog());
-
-        btnDeleteBook.setOnClickListener(v -> confirmDeleteBook());
+        btnOpenBooksMenu.setOnClickListener(v -> showBooksMenuDialog());
+        btnNewBook.setOnClickListener(v -> showCreateBookDialog(null));
+        btnDeleteBook.setOnClickListener(v -> confirmDeleteBook(null));
 
         btnPrevPage.setOnClickListener(v -> {
             saveCurrentInputToModel();
@@ -274,17 +296,112 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void showCreateBookDialog() {
+    private void showBooksMenuDialog() {
+        saveCurrentInputToModel();
+
+        View menuView = LayoutInflater.from(this).inflate(R.layout.dialog_books_menu, null, false);
+        disablePixelFiltering(menuView.getBackground());
+        applyFontToViewTree(menuView);
+
+        EditText etSearch = menuView.findViewById(R.id.et_search_books);
+        ListView listView = menuView.findViewById(R.id.lv_books_list);
+        Button btnMenuNewBook = menuView.findViewById(R.id.btn_menu_new_book);
+        Button btnMenuClose = menuView.findViewById(R.id.btn_menu_close);
+
+        List<Integer> filteredIndices = new ArrayList<>();
+        List<String> filteredLabels = new ArrayList<>();
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
+                this,
+                android.R.layout.simple_list_item_1,
+                filteredLabels
+        ) {
+            @NonNull
+            @Override
+            public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+                View row = super.getView(position, convertView, parent);
+                if (row instanceof TextView) {
+                    TextView tv = (TextView) row;
+                    tv.setTextColor(0xFFFFFFFF);
+                    if (mcTypeface != null) {
+                        tv.setTypeface(mcTypeface);
+                    }
+                }
+                return row;
+            }
+        };
+        listView.setAdapter(adapter);
+
+        Runnable rebuildList = () -> {
+            String query = etSearch.getText().toString().trim().toLowerCase();
+            filteredIndices.clear();
+            filteredLabels.clear();
+            for (int i = 0; i < books.size(); i++) {
+                Book b = books.get(i);
+                String prefix = (i == activeBookIndex) ? "> " : "";
+                String label = prefix + b.title + " (" + b.pages.size() + "p)";
+                if (TextUtils.isEmpty(query) || b.title.toLowerCase().contains(query)) {
+                    filteredIndices.add(i);
+                    filteredLabels.add(label);
+                }
+            }
+            adapter.notifyDataSetChanged();
+        };
+
+        rebuildList.run();
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(menuView)
+                .create();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                rebuildList.run();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            if (position >= 0 && position < filteredIndices.size()) {
+                activeBookIndex = filteredIndices.get(position);
+                persistBooks();
+                renderCurrentState();
+                dialog.dismiss();
+            }
+        });
+
+        btnMenuNewBook.setOnClickListener(v -> showCreateBookDialog(rebuildList));
+        btnMenuClose.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+    }
+
+    private void showCreateBookDialog(@Nullable Runnable onCreatedCallback) {
         saveCurrentInputToModel();
 
         EditText input = new EditText(this);
         input.setHint("Book title");
         input.setSingleLine(true);
+        if (mcTypeface != null) {
+            input.setTypeface(mcTypeface);
+        }
 
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("New Book")
                 .setView(input)
-                .setPositiveButton("Create", (dialog, which) -> {
+                .setPositiveButton("Create", (d, which) -> {
                     String title = input.getText().toString().trim();
                     if (TextUtils.isEmpty(title)) {
                         title = "Book " + (books.size() + 1);
@@ -295,21 +412,26 @@ public class MainActivity extends AppCompatActivity {
                     books.add(created);
                     activeBookIndex = books.size() - 1;
                     persistBooks();
-                    refreshSpinnerTitles();
                     renderCurrentState();
+                    if (onCreatedCallback != null) {
+                        onCreatedCallback.run();
+                    }
                 })
                 .setNegativeButton("Cancel", null)
-                .show();
+                .create();
+
+        dialog.show();
+        applyFontToViewTree(dialog.findViewById(android.R.id.content));
     }
 
-    private void confirmDeleteBook() {
+    private void confirmDeleteBook(@Nullable Runnable onDeletedCallback) {
         saveCurrentInputToModel();
         Book current = getCurrentBook();
 
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Delete Book")
                 .setMessage("Delete \"" + current.title + "\"?")
-                .setPositiveButton("Delete", (dialog, which) -> {
+                .setPositiveButton("Delete", (d, which) -> {
                     books.remove(activeBookIndex);
                     if (books.isEmpty()) {
                         List<String> pages = new ArrayList<>();
@@ -320,12 +442,17 @@ public class MainActivity extends AppCompatActivity {
                         activeBookIndex = books.size() - 1;
                     }
                     persistBooks();
-                    refreshSpinnerTitles();
                     renderCurrentState();
+                    if (onDeletedCallback != null) {
+                        onDeletedCallback.run();
+                    }
                     Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Cancel", null)
-                .show();
+                .create();
+
+        dialog.show();
+        applyFontToViewTree(dialog.findViewById(android.R.id.content));
     }
 
     private void renderCurrentState() {
@@ -338,16 +465,14 @@ public class MainActivity extends AppCompatActivity {
             book.currentPage = book.pages.size() - 1;
         }
 
-        if (spinnerBooks.getSelectedItemPosition() != activeBookIndex) {
-            spinnerBooks.setSelection(activeBookIndex, false);
-        }
-
         tvBookTitle.setText(book.title);
         noteInput.setText(book.pages.get(book.currentPage));
         tvPageIndicator.setText("Page " + (book.currentPage + 1) + " / " + book.pages.size());
 
         btnPrevPage.setEnabled(book.currentPage > 0);
         btnNextPage.setEnabled(book.currentPage < book.pages.size() - 1);
+        btnPrevPage.setAlpha(book.currentPage > 0 ? 1.0f : 0.45f);
+        btnNextPage.setAlpha(book.currentPage < book.pages.size() - 1 ? 1.0f : 0.45f);
         isUpdatingUi = false;
     }
 }
