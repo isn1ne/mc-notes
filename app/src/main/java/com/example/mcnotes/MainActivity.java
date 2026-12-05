@@ -399,8 +399,7 @@ private void confirmDeleteCurrentPage() {
                 Toast.makeText(this, "Page deleted", Toast.LENGTH_SHORT).show();
             })
             .setNegativeButton("Cancel", (d, which) -> playButtonSound())
-            .sh
-        ow();
+            .show();
 }
     private Book getCurrentBook() {
         if (books.isEmpty()) {
