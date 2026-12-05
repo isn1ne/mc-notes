@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bad"
     android:orientation="vertical"
-    android:padding="18dp">
+    android:padding="22dp">
 
     <TextView
         android:id="@+id/tv_menu_title"
@@ -19,13 +19,13 @@
     <EditText
         android:id="@+id/et_search_books"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="42dp"
         android:layout_marginTop="10dp"
         android:background="#2A2A2A"
         android:hint="Search book..."
         android:inputType="text"
         android:maxLines="1"
-        android:paddingHorizontal="10dp"
+        android:paddingHorizontal="12dp"
         android:singleLine="true"
         android:textColor="#FFFFFF"
         android:textColorHint="#AAAAAA"
@@ -34,7 +34,7 @@
     <ListView
         android:id="@+id/lv_books_list"
         android:layout_width="match_parent"
-        android:layout_height="220dp"
+        android:layout_height="210dp"
         android:layout_marginTop="10dp"
         android:choiceMode="singleChoice"
         android:divider="#555555"
@@ -44,7 +44,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -56,7 +56,7 @@
             android:background="@drawable/mc_btn_selector"
             android:ellipsize="end"
             android:maxLines="1"
-            android:paddingHorizontal="6dp"
+            android:paddingHorizontal="8dp"
             android:text="+ Book"
             android:textColor="#FFFFFF"
             android:textSize="12sp" />
@@ -65,12 +65,12 @@
             android:id="@+id/btn_menu_delete_book"
             android:layout_width="0dp"
             android:layout_height="42dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:background="@drawable/mc_btn_selector"
             android:ellipsize="end"
             android:maxLines="1"
-            android:paddingHorizontal="6dp"
+            android:paddingHorizontal="8dp"
             android:text="Del Book"
             android:textColor="#FFFFFF"
             android:textSize="12sp" />
@@ -79,12 +79,12 @@
             android:id="@+id/btn_menu_close"
             android:layout_width="0dp"
             android:layout_height="42dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:background="@drawable/mc_btn_selector"
             android:ellipsize="end"
             android:maxLines="1"
-            android:paddingHorizontal="6dp"
+            android:paddingHorizontal="8dp"
             android:text="Back"
             android:textColor="#FFFFFF"
             android:textSize="12sp" />
