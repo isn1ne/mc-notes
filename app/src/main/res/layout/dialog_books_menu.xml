@@ -5,16 +5,16 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bad"
     android:orientation="vertical"
-    android:padding="18dp">
+    android:padding="20dp">
 
     <TextView
         android:id="@+id/tv_menu_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:maxLines="1"
         android:text="Select Book"
         android:textColor="#FFFFFF"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:textSize="18sp" />
 
     <EditText
         android:id="@+id/et_search_books"
@@ -24,6 +24,7 @@
         android:background="#2A2A2A"
         android:hint="Search book..."
         android:inputType="text"
+        android:maxLines="1"
         android:paddingHorizontal="10dp"
         android:singleLine="true"
         android:textColor="#FFFFFF"
@@ -33,7 +34,7 @@
     <ListView
         android:id="@+id/lv_books_list"
         android:layout_width="match_parent"
-        android:layout_height="240dp"
+        android:layout_height="220dp"
         android:layout_marginTop="10dp"
         android:divider="#555555"
         android:dividerHeight="1dp" />
@@ -51,6 +52,8 @@
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/mc_btn_selector"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp"
             android:text="+ New Book"
             android:textColor="#FFFFFF"
             android:textSize="13sp" />
@@ -62,6 +65,8 @@
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/mc_btn_selector"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp"
             android:text="Back"
             android:textColor="#FFFFFF"
             android:textSize="13sp" />
