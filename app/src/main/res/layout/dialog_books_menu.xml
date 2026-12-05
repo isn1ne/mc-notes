@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/books_menu_root"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bad"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="18dp">
 
     <TextView
         android:id="@+id/tv_menu_title"
@@ -19,13 +19,13 @@
     <EditText
         android:id="@+id/et_search_books"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="10dp"
         android:background="#2A2A2A"
         android:hint="Search book..."
         android:inputType="text"
         android:maxLines="1"
-        android:padding="8dp"
+        android:paddingHorizontal="10dp"
         android:singleLine="true"
         android:textColor="#FFFFFF"
         android:textColorHint="#AAAAAA"
@@ -34,41 +34,60 @@
     <ListView
         android:id="@+id/lv_books_list"
         android:layout_width="match_parent"
-        android:layout_height="180dp"
-        android:layout_marginTop="8dp"
+        android:layout_height="220dp"
+        android:layout_marginTop="10dp"
+        android:choiceMode="singleChoice"
         android:divider="#555555"
-        android:dividerHeight="1dp" />
+        android:dividerHeight="1dp"
+        android:listSelector="#444444" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/btn_menu_new_book"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_weight="1"
             android:background="@drawable/mc_btn_selector"
+            android:ellipsize="end"
             android:maxLines="1"
-            android:paddingHorizontal="10dp"
-            android:text="+ New Book"
+            android:paddingHorizontal="6dp"
+            android:text="+ Book"
             android:textColor="#FFFFFF"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btn_menu_delete_book"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/mc_btn_selector"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="6dp"
+            android:text="Del Book"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/btn_menu_close"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
             android:layout_marginStart="6dp"
+            android:layout_weight="1"
             android:background="@drawable/mc_btn_selector"
+            android:ellipsize="end"
             android:maxLines="1"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="6dp"
             android:text="Back"
             android:textColor="#FFFFFF"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
 </LinearLayout>
