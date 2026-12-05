@@ -663,7 +663,7 @@ public class MainActivity extends AppCompatActivity {
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Delete Book")
-                .setMessage("Delete "" + current.title + ""?")
+                .setMessage("Delete \"" + current.title + "\"?")
                 .setPositiveButton("Delete", (d, which) -> {
                     playButtonSound();
                     books.remove(activeBookIndex);
