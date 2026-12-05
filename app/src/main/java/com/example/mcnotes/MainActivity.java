@@ -141,7 +141,7 @@ public class MainActivity extends AppCompatActivity {
                 .build();
 
         soundPool = new SoundPool.Builder()
-                .setMaxStreams(4)
+                .setMaxStreams(6)
                 .setAudioAttributes(attrs)
                 .build();
 
@@ -151,15 +151,24 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        int clickResId = findRawResourceByCandidates("click", "button_click", "btn_click", "ui_click");
-        int pageResId = findRawResourceByCandidates("page_turn", "page_flip", "book_page", "page");
+        int clickResId = findRawResourceByCandidates(
+                "minecraft_click", "click", "button_click", "btn_click", "ui_click"
+        );
+        int pageResId = findRawResourceByCandidates(
+                "page_flip_sound", "page_turn", "page_flip", "book_page", "page"
+        );
 
         List<Integer> allRawIds = getAllRawResourceIds();
         if (clickResId == 0 && !allRawIds.isEmpty()) {
             clickResId = allRawIds.get(0);
         }
         if (pageResId == 0 && allRawIds.size() > 1) {
-            pageResId = allRawIds.get(1);
+            for (int id : allRawIds) {
+                if (id != clickResId) {
+                    pageResId = id;
+                    break;
+                }
+            }
         } else if (pageResId == 0) {
             pageResId = clickResId;
         }
@@ -196,7 +205,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void playButtonSound() {
         if (soundPool != null && soundsLoaded && clickSoundId != 0) {
-            soundPool.play(clickSoundId, 1.0f, 1.0f, 1, 0, 1.0f);
+            soundPool.play(clickSoundId, 1.0f, 1.0f, 2, 0, 1.0f);
         }
     }
 
@@ -568,10 +577,10 @@ public class MainActivity extends AppCompatActivity {
                     }
                     persistBooks();
                     renderCurrentState();
-                    if (onDeletedCallback != null) {
+                                        if (onDeletedCallback != null) {
                         onDeletedCallback.run();
                     }
-                                        Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Cancel", (d, which) -> playButtonSound())
                 .create();
