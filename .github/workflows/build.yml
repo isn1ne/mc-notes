@@ -21,9 +21,6 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Install Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Build APK
         run: gradle assembleDebug --stacktrace
 
