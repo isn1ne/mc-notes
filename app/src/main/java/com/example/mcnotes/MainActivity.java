@@ -1,9 +1,5 @@
 package com.example.mcnotes;
 
-import android.appwidget.AppWidgetManager;
-import android.content.ComponentName;
-import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
@@ -12,7 +8,12 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.isn1ne.mcnotes.R;
+
 public class MainActivity extends AppCompatActivity {
+
+    private static final String PREFS_NAME = "mcnotes_prefs";
+    private static final String KEY_NOTE_TEXT = "note_text";
 
     private EditText noteInput;
     private Button btnSave;
@@ -25,29 +26,14 @@ public class MainActivity extends AppCompatActivity {
         noteInput = findViewById(R.id.note_input);
         btnSave = findViewById(R.id.btn_save);
 
-        SharedPreferences prefs = getSharedPreferences("MCNotesPrefs", Context.MODE_PRIVATE);
-        noteInput.setText(prefs.getString("saved_note", ""));
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        noteInput.setText(prefs.getString(KEY_NOTE_TEXT, ""));
 
         btnSave.setOnClickListener(v -> {
             String text = noteInput.getText().toString();
-            prefs.edit().putString("saved_note", text).apply();
-
-            updateAllWidgets();
-            Toast.makeText(this, "Заметка сохранена", Toast.LENGTH_SHORT).show();
-        });
-    }
-
-    private void updateAllWidgets() {
-        AppWidgetManager manager = AppWidgetManager.getInstance(this);
-        ComponentName widgetComponent = new ComponentName(this, SignWidgetProvider.class);
-        int[] widgetIds = manager.getAppWidgetIds(widgetComponent);
-
-        if (widgetIds != null && widgetIds.length > 0) {
-            Intent updateIntent = new Intent(this, SignWidgetProvider.class);
-            updateIntent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-            updateIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds);
-            sendBroadcast(updateIntent);
-      
+            prefs.edit().putString(KEY_NOTE_TEXT, text).apply();
+            Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
         }
+                                  );
     }
 }
