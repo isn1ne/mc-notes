@@ -1,4 +1,4 @@
-package com.example.mcnotes;
+package com.isn1ne.mcnotes;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
