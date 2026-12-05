@@ -6,6 +6,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.media.AudioAttributes;
+import android.media.SoundPool;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -74,6 +76,11 @@ public class MainActivity extends AppCompatActivity {
     private final List<Book> books = new ArrayList<>();
     private Typeface mcTypeface;
 
+    private SoundPool soundPool;
+    private int clickSoundId = 0;
+    private int pageSoundId = 0;
+    private boolean soundsLoaded = false;
+
     private int activeBookIndex = 0;
     private boolean isUpdatingUi = false;
 
@@ -84,6 +91,7 @@ public class MainActivity extends AppCompatActivity {
 
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         mcTypeface = loadCustomFont();
+        initSounds();
 
         ivBookIcon = findViewById(R.id.iv_book_icon);
         btnOpenBooksMenu = findViewById(R.id.btn_open_books_menu);
@@ -115,6 +123,87 @@ public class MainActivity extends AppCompatActivity {
         super.onPause();
         saveCurrentInputToModel();
         persistBooks();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (soundPool != null) {
+            soundPool.release();
+            soundPool = null;
+        }
+    }
+
+    private void initSounds() {
+        AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+
+        soundPool = new SoundPool.Builder()
+                .setMaxStreams(4)
+                .setAudioAttributes(attrs)
+                .build();
+
+        soundPool.setOnLoadCompleteListener((pool, sampleId, status) -> {
+            if (status == 0) {
+                soundsLoaded = true;
+            }
+        });
+
+        int clickResId = findRawResourceByCandidates("click", "button_click", "btn_click", "ui_click");
+        int pageResId = findRawResourceByCandidates("page_turn", "page_flip", "book_page", "page");
+
+        List<Integer> allRawIds = getAllRawResourceIds();
+        if (clickResId == 0 && !allRawIds.isEmpty()) {
+            clickResId = allRawIds.get(0);
+        }
+        if (pageResId == 0 && allRawIds.size() > 1) {
+            pageResId = allRawIds.get(1);
+        } else if (pageResId == 0) {
+            pageResId = clickResId;
+        }
+
+        if (clickResId != 0) {
+            clickSoundId = soundPool.load(this, clickResId, 1);
+        }
+        if (pageResId != 0) {
+            pageSoundId = soundPool.load(this, pageResId, 1);
+        }
+    }
+
+    private int findRawResourceByCandidates(String... names) {
+        for (String name : names) {
+            int id = getResources().getIdentifier(name, "raw", getPackageName());
+            if (id != 0) {
+                return id;
+            }
+        }
+        return 0;
+    }
+
+    private List<Integer> getAllRawResourceIds() {
+        List<Integer> ids = new ArrayList<>();
+        try {
+            Field[] fields = R.raw.class.getFields();
+            for (Field f : fields) {
+                ids.add(f.getInt(null));
+            }
+        } catch (Throwable ignored) {
+        }
+        return ids;
+    }
+
+    private void playButtonSound() {
+        if (soundPool != null && soundsLoaded && clickSoundId != 0) {
+            soundPool.play(clickSoundId, 1.0f, 1.0f, 1, 0, 1.0f);
+        }
+    }
+
+    private void playPageTurnSound() {
+        if (soundPool != null && soundsLoaded && pageSoundId != 0) {
+            soundPool.play(pageSoundId, 1.0f, 1.0f, 1, 0, 1.0f);
+        }
     }
 
     private Typeface loadCustomFont() {
@@ -257,14 +346,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        btnOpenBooksMenu.setOnClickListener(v -> showBooksMenuDialog());
-        btnNewBook.setOnClickListener(v -> showCreateBookDialog(null));
-        btnDeleteBook.setOnClickListener(v -> confirmDeleteBook(null));
+        btnOpenBooksMenu.setOnClickListener(v -> {
+            playButtonSound();
+            showBooksMenuDialog();
+        });
+
+        btnNewBook.setOnClickListener(v -> {
+            playButtonSound();
+            showCreateBookDialog(null);
+        });
+
+        btnDeleteBook.setOnClickListener(v -> {
+            playButtonSound();
+            confirmDeleteBook(null);
+        });
 
         btnPrevPage.setOnClickListener(v -> {
+            playButtonSound();
             saveCurrentInputToModel();
             Book book = getCurrentBook();
             if (book.currentPage > 0) {
+                playPageTurnSound();
                 book.currentPage--;
                 persistBooks();
                 renderCurrentState();
@@ -272,9 +374,11 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnNextPage.setOnClickListener(v -> {
+            playButtonSound();
             saveCurrentInputToModel();
             Book book = getCurrentBook();
             if (book.currentPage < book.pages.size() - 1) {
+                playPageTurnSound();
                 book.currentPage++;
                 persistBooks();
                 renderCurrentState();
@@ -282,6 +386,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnAddPage.setOnClickListener(v -> {
+            playButtonSound();
             saveCurrentInputToModel();
             Book book = getCurrentBook();
             book.pages.add("");
@@ -292,6 +397,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnSave.setOnClickListener(v -> {
+            playButtonSound();
             saveCurrentInputToModel();
             persistBooks();
             Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
@@ -384,6 +490,7 @@ public class MainActivity extends AppCompatActivity {
 
         listView.setOnItemClickListener((parent, view, position, id) -> {
             if (position >= 0 && position < filteredIndices.size()) {
+                playButtonSound();
                 activeBookIndex = filteredIndices.get(position);
                 persistBooks();
                 renderCurrentState();
@@ -391,8 +498,15 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        btnMenuNewBook.setOnClickListener(v -> showCreateBookDialog(rebuildList));
-        btnMenuClose.setOnClickListener(v -> dialog.dismiss());
+        btnMenuNewBook.setOnClickListener(v -> {
+            playButtonSound();
+            showCreateBookDialog(rebuildList);
+        });
+
+        btnMenuClose.setOnClickListener(v -> {
+            playButtonSound();
+            dialog.dismiss();
+        });
 
         dialog.show();
     }
@@ -411,6 +525,7 @@ public class MainActivity extends AppCompatActivity {
                 .setTitle("New Book")
                 .setView(input)
                 .setPositiveButton("Create", (d, which) -> {
+                    playButtonSound();
                     String title = input.getText().toString().trim();
                     if (TextUtils.isEmpty(title)) {
                         title = "Book " + (books.size() + 1);
@@ -426,7 +541,7 @@ public class MainActivity extends AppCompatActivity {
                         onCreatedCallback.run();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("Cancel", (d, which) -> playButtonSound())
                 .create();
 
         dialog.show();
@@ -441,6 +556,7 @@ public class MainActivity extends AppCompatActivity {
                 .setTitle("Delete Book")
                 .setMessage("Delete \"" + current.title + "\"?")
                 .setPositiveButton("Delete", (d, which) -> {
+                    playButtonSound();
                     books.remove(activeBookIndex);
                     if (books.isEmpty()) {
                         List<String> pages = new ArrayList<>();
@@ -455,9 +571,9 @@ public class MainActivity extends AppCompatActivity {
                     if (onDeletedCallback != null) {
                         onDeletedCallback.run();
                     }
-                    Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("Cancel", (d, which) -> playButtonSound())
                 .create();
 
         dialog.show();
@@ -483,5 +599,6 @@ public class MainActivity extends AppCompatActivity {
         btnPrevPage.setAlpha(book.currentPage > 0 ? 1.0f : 0.45f);
         btnNextPage.setAlpha(book.currentPage < book.pages.size() - 1 ? 1.0f : 0.45f);
         isUpdatingUi = false;
+   
     }
- }
+}
