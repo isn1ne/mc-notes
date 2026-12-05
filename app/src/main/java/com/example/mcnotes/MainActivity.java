@@ -494,7 +494,6 @@ noteInput.addTextChangedListener(new TextWatcher() {
             book.currentPage = book.pages.size() - 1;
             persistBooks();
             renderCurrentState();
-            Toast.makeText(this, "Page added", Toast.LENGTH_SHORT).show();
         });
 
     }
