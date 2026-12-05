@@ -62,7 +62,7 @@ public class MainActivity extends AppCompatActivity {
     private ImageView ivBookIcon;
     private Button btnOpenBooksMenu;
     private Button btnNewBook;
-    private Button btnDeleteBook;
+    private Button btnDeletePage;
     private View pageContainer;
     private TextView tvBookTitle;
     private EditText noteInput;
@@ -70,7 +70,6 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvPageIndicator;
     private Button btnAddPage;
     private ImageButton btnNextPage;
-    private Button btnSave;
 
     private SharedPreferences prefs;
     private final List<Book> books = new ArrayList<>();
@@ -96,7 +95,6 @@ public class MainActivity extends AppCompatActivity {
         ivBookIcon = findViewById(R.id.iv_book_icon);
         btnOpenBooksMenu = findViewById(R.id.btn_open_books_menu);
         btnNewBook = findViewById(R.id.btn_new_book);
-        btnDeleteBook = findViewById(R.id.btn_delete_book);
         pageContainer = findViewById(R.id.page_container);
         tvBookTitle = findViewById(R.id.tv_book_title);
         noteInput = findViewById(R.id.note_input);
@@ -104,7 +102,8 @@ public class MainActivity extends AppCompatActivity {
         tvPageIndicator = findViewById(R.id.tv_page_indicator);
         btnAddPage = findViewById(R.id.btn_add_page);
         btnNextPage = findViewById(R.id.btn_next_page);
-        btnSave = findViewById(R.id.btn_save);
+        btnDeletePage = findViewById(R.id.btn_delete_page);
+        
 
         disablePixelFiltering(ivBookIcon.getDrawable());
         disablePixelFiltering(pageContainer.getBackground());
@@ -329,7 +328,80 @@ public class MainActivity extends AppCompatActivity {
         }
         editor.apply();
     }
+private void handlePageOverflowIfNeeded() {
+    int availableHeight = noteInput.getHeight() - noteInput.getPaddingTop() - noteInput.getPaddingBottom();
+    if (availableHeight <= 0 || noteInput.getLayout() == null) {
+        return;
+    }
+    String fullText = noteInput.getText().toString();
+    if (TextUtils.isEmpty(fullText)) {
+        return;
+    }
 
+    int lineCount = noteInput.getLineCount();
+    int lastVisibleLine = -1;
+    for (int i = 0; i < lineCount; i++) {
+        if (noteInput.getLayout().getLineBottom(i) <= availableHeight) {
+            lastVisibleLine = i;
+        } else {
+            break;
+        }
+    }
+
+    if (lastVisibleLine >= 0 && lastVisibleLine < lineCount - 1) {
+        int splitOffset = noteInput.getLayout().getLineStart(lastVisibleLine + 1);
+        if (splitOffset > 0 && splitOffset < fullText.length()) {
+            String currentPageText = fullText.substring(0, splitOffset);
+            String overflowText = fullText.substring(splitOffset);
+
+            Book book = getCurrentBook();
+            book.pages.set(book.currentPage, currentPageText);
+
+            int nextPageIndex = book.currentPage + 1;
+            if (nextPageIndex < book.pages.size()) {
+                String existingNext = book.pages.get(nextPageIndex);
+                book.pages.set(nextPageIndex, overflowText + existingNext);
+            } else {
+                book.pages.add(overflowText);
+            }
+
+            book.currentPage = nextPageIndex;
+            persistBooks();
+            renderCurrentState();
+            noteInput.setSelection(Math.min(overflowText.length(), noteInput.getText().length()));
+        }
+    }
+}
+
+private void confirmDeleteCurrentPage() {
+    saveCurrentInputToModel();
+    Book book = getCurrentBook();
+    if (book.pages.size() <= 1) {
+        book.pages.set(0, "");
+        book.currentPage = 0;
+        persistBooks();
+        renderCurrentState();
+        Toast.makeText(this, "Page cleared", Toast.LENGTH_SHORT).show();
+        return;
+    }
+
+    new AlertDialog.Builder(this)
+            .setTitle("Delete Page")
+            .setMessage("Delete page " + (book.currentPage + 1) + "?")
+            .setPositiveButton("Delete", (d, which) -> {
+                playButtonSound();
+                book.pages.remove(book.currentPage);
+                if (book.currentPage >= book.pages.size()) {
+                    book.currentPage = book.pages.size() - 1;
+                }
+                persistBooks();
+                renderCurrentState();
+                Toast.makeText(this, "Page deleted", Toast.LENGTH_SHORT).show();
+            })
+            .setNegativeButton("Cancel", (d, which) -> playButtonSound())
+            .sh
+        ow();
+}
     private Book getCurrentBook() {
         if (books.isEmpty()) {
             List<String> p = new ArrayList<>();
@@ -365,10 +437,31 @@ public class MainActivity extends AppCompatActivity {
             showCreateBookDialog(null);
         });
 
-        btnDeleteBook.setOnClickListener(v -> {
-            playButtonSound();
-            confirmDeleteBook(null);
-        });
+        btnDeletePage.setOnClickListener(v -> {
+    playButtonSound();
+    confirmDeleteCurrentPage();
+});
+
+noteInput.addTextChangedListener(new TextWatcher() {
+    @Override
+    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+    }
+
+    @Override
+    public void onTextChanged(CharSequence s, int start, int before, int count) {
+        if (isUpdatingUi) {
+            return;
+        }
+        handlePageOverflowIfNeeded();
+        saveCurrentInputToModel();
+        persistBooks();
+    }
+
+    @Override
+    public void afterTextChanged(Editable s) {
+    }
+
+});
 
         btnPrevPage.setOnClickListener(v -> {
             playButtonSound();
@@ -405,12 +498,6 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Page added", Toast.LENGTH_SHORT).show();
         });
 
-        btnSave.setOnClickListener(v -> {
-            playButtonSound();
-            saveCurrentInputToModel();
-            persistBooks();
-            Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
-        });
     }
 
     private void showBooksMenuDialog() {
@@ -424,7 +511,9 @@ public class MainActivity extends AppCompatActivity {
         ListView listView = menuView.findViewById(R.id.lv_books_list);
         Button btnMenuNewBook = menuView.findViewById(R.id.btn_menu_new_book);
         Button btnMenuClose = menuView.findViewById(R.id.btn_menu_close);
-
+        Button btnMenuDeleteBook = menuView.findViewById(R.id.btn_menu_delete_book);
+        final int[] selectedMenuIndex = {activeBookIndex};
+        
         List<Integer> filteredIndices = new ArrayList<>();
         List<String> filteredLabels = new ArrayList<>();
 
@@ -464,9 +553,25 @@ public class MainActivity extends AppCompatActivity {
             }
             adapter.notifyDataSetChanged();
         };
-
+            if (!filteredIndices.contains(selectedMenuIndex[0])) {
+                selectedMenuIndex[0] = filteredIndices.isEmpty() ? -1 : filteredIndices.get(0);
+            }
+        
         rebuildList.run();
-
+        btnMenuDeleteBook.setOnClickListener(v -> {
+            playButtonSound();
+            if (!books.isEmpty()) {
+                int targetIndex = (selectedMenuIndex[0] >= 0 && selectedMenuIndex[0] < books.size())
+                        ? selectedMenuIndex[0]
+                        : activeBookIndex;
+                activeBookIndex = targetIndex;
+                confirmDeleteBook(() -> {
+                    selectedMenuIndex[0] = activeBookIndex;
+                    rebuildList.run();
+                });
+            }
+        });
+        
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setView(menuView)
                 .create();
@@ -499,6 +604,7 @@ public class MainActivity extends AppCompatActivity {
 
         listView.setOnItemClickListener((parent, view, position, id) -> {
             if (position >= 0 && position < filteredIndices.size()) {
+                                selectedMenuIndex[0] = filteredIndices.get(position);
                 playButtonSound();
                 activeBookIndex = filteredIndices.get(position);
                 persistBooks();
