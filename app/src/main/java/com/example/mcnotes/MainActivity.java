@@ -94,6 +94,7 @@ public class MainActivity extends AppCompatActivity {
         btnOpenBooksMenu = findViewById(R.id.btn_open_books_menu);
         btnNewBook = findViewById(R.id.btn_new_book);
         pageContainer = findViewById(R.id.page_container);
+        ivBookBg = findViewById(R.id.iv_book_bg);
         tvBookTitle = findViewById(R.id.tv_book_title);
         noteInput = findViewById(R.id.note_input);
         btnPrevPage = findViewById(R.id.btn_prev_page);
@@ -103,7 +104,7 @@ public class MainActivity extends AppCompatActivity {
         btnDeletePage = findViewById(R.id.btn_delete_page);
 
         disablePixelFiltering(ivBookIcon.getDrawable());
-        disablePixelFiltering(pageContainer.getBackground());
+        disablePixelFiltering(ivBookBg.getDrawable());
         disablePixelFiltering(btnPrevPage.getDrawable());
         disablePixelFiltering(btnNextPage.getDrawable());
 
