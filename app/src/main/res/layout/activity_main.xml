@@ -55,5 +55,4 @@
         android:text="Сохранить"
         android:textColor="#FFFFFF" />
 
-</RelativeLa
-  yout>
+</RelativeLayout>
