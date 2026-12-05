@@ -1,8 +1,10 @@
 package com.isn1ne.mcnotes;
 
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.Editable;
@@ -354,9 +356,16 @@ public class MainActivity extends AppCompatActivity {
                 .setView(menuView)
                 .create();
 
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        }
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                View decor = dialog.getWindow().getDecorView();
+                View parentPanel = decor.findViewById(androidx.appcompat.R.id.parentPanel);
+                if (parentPanel != null) {
+                    parentPanel.setBackgroundColor(Color.TRANSPARENT);
+                }
+            }
+        });
 
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -475,4 +484,4 @@ public class MainActivity extends AppCompatActivity {
         btnNextPage.setAlpha(book.currentPage < book.pages.size() - 1 ? 1.0f : 0.45f);
         isUpdatingUi = false;
     }
-}
+ }
