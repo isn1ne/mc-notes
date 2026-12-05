@@ -1,4 +1,4 @@
-package com.example.mcnotes;
+package com.isn1ne.mcnotes;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
