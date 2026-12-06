@@ -8,6 +8,7 @@
 
     <!-- Верхняя панель -->
     <LinearLayout
+        android:id="@+id/top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -61,7 +62,7 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- Контейнер книги: картинка в оригинальных пропорциях + область текста строго внутри её полей -->
+    <!-- Контейнер книги -->
     <FrameLayout
         android:id="@+id/book_stage"
         android:layout_width="match_parent"
@@ -128,7 +129,7 @@
             android:layout_width="wrap_content"
             android:layout_height="44dp"
             android:adjustViewBounds="true"
-            android:background="@drawable/mc_btn_selector"
+            android:background="@drawable/arrow_btn_selector"
             android:contentDescription="Previous page"
             android:paddingHorizontal="10dp"
             android:paddingVertical="6dp"
@@ -164,7 +165,7 @@
             android:layout_height="44dp"
             android:layout_marginStart="8dp"
             android:adjustViewBounds="true"
-            android:background="@drawable/mc_btn_selector"
+            android:background="@drawable/arrow_btn_selector"
             android:contentDescription="Next page"
             android:paddingHorizontal="10dp"
             android:paddingVertical="6dp"
