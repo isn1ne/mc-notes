@@ -61,7 +61,7 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- Контейнер книги с сохранением исходного соотношения сторон book_2 -->
+    <!-- Контейнер книги: картинка в оригинальных пропорциях + область текста строго внутри её полей -->
     <FrameLayout
         android:id="@+id/book_stage"
         android:layout_width="match_parent"
@@ -86,11 +86,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="top|start"
-            android:orientation="vertical"
-            android:paddingStart="52dp"
-            android:paddingTop="38dp"
-            android:paddingEnd="36dp"
-            android:paddingBottom="38dp">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tv_book_title"
@@ -100,27 +96,27 @@
                 android:maxLines="1"
                 android:text="Book"
                 android:textColor="#2A1D12"
-                android:textSize="18sp" />
+                android:textSize="17sp" />
 
             <EditText
                 android:id="@+id/note_input"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="6dp"
                 android:layout_weight="1"
                 android:background="@null"
                 android:gravity="top|start"
                 android:hint="Write on this page..."
                 android:inputType="textMultiLine|textCapSentences"
-                android:lineSpacingMultiplier="1.15"
+                android:lineSpacingMultiplier="1.12"
                 android:scrollbars="none"
                 android:textColor="#1C140D"
                 android:textColorHint="#7A6A58"
-                android:textSize="16sp" />
+                android:textSize="15sp" />
         </LinearLayout>
     </FrameLayout>
 
-    <!-- Нижняя панель навигации по страницам -->
+    <!-- Нижняя панель навигации -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
