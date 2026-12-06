@@ -62,6 +62,7 @@ public class MainActivity extends AppCompatActivity {
     private Button btnNewBook;
     private Button btnDeletePage;
     private View pageContainer;
+    private ImageView ivBookBg;
     private TextView tvBookTitle;
     private EditText noteInput;
     private ImageButton btnPrevPage;
